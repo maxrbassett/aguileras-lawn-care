@@ -1,0 +1,85 @@
+---
+import * as site from '@data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <span class="footer-name">Aguilera <span>Lawn Service</span></span>
+      <p class="footer-tag">{site.heroTagline}</p>
+      <p class="footer-loc">Serving Yadkin &amp; Surry County, NC · Home office in {site.homeOfficeLine}</p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Footer">
+      {site.nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      <a href={site.links.yelp} target="_blank" rel="noopener">Yelp</a>
+    </nav>
+
+    <div class="footer-contact">
+      <a class="footer-call" href={`tel:${site.phoneTel}`}>{site.phone}</a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <p class="footer-badges">Fully Insured · Free Estimates · Contact-Free Payments</p>
+    </div>
+  </div>
+
+  <div class="wrap footer-fine">
+    <p>© {year} {site.name}. Locally owned and operated by {site.owner}.</p>
+    <p class="footer-demo">
+      The estimate form on this page is a demo and isn’t connected yet — please call or text {site.phone} for a free estimate.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--color-forest-deep);
+    color: rgba(255, 255, 255, 0.82);
+    padding-block: clamp(2.5rem, 5vw, 3.5rem) 6rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  @media (min-width: 768px) { .footer { padding-bottom: 3rem; } }
+
+  .footer-grid {
+    display: grid;
+    gap: 1.75rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) { .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; } }
+
+  .footer-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: #fff;
+  }
+  .footer-name span { color: #8fd887; }
+  .footer-tag { color: #8fd887; font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; margin-top: 0.35rem; max-width: 30ch; }
+  .footer-loc { color: rgba(255, 255, 255, 0.7); margin-top: 0.4rem; font-size: 0.9rem; }
+
+  .footer-nav { display: grid; gap: 0.5rem; align-content: start; }
+  .footer-nav a {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+  }
+  .footer-nav a:hover { color: #8fd887; }
+
+  .footer-contact { display: grid; gap: 0.4rem; align-content: start; }
+  .footer-call { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; color: #fff; text-decoration: none; }
+  .footer-contact a { color: #8fd887; text-decoration: none; }
+  .footer-contact a:hover { text-decoration: underline; }
+  .footer-badges { color: rgba(255, 255, 255, 0.7); font-size: 0.85rem; margin-top: 0.3rem; }
+
+  .footer-fine {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .footer-fine p { color: rgba(255, 255, 255, 0.6); font-size: 0.82rem; }
+  .footer-demo { font-style: italic; max-width: 80ch; }
+</style>

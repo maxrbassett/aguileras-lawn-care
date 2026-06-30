@@ -1,0 +1,103 @@
+---
+import * as site from '@data/site';
+---
+
+<header class="nav" aria-label="Site header">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label={`${site.name} — home`}>
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34" role="img">
+          <circle cx="20" cy="20" r="19" fill="#3f9b3c" />
+          <!-- a single blade/leaf with a center vein -->
+          <path
+            d="M20 31 C12 27 12 14 20 9 C28 14 28 27 20 31 Z"
+            fill="#fffefb"
+          />
+          <path
+            d="M20 12 L20 29"
+            stroke="#3f9b3c"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+          <path
+            d="M20 18 L16 16 M20 22 L24 20 M20 25 L16 23"
+            stroke="#3f9b3c"
+            stroke-width="1.3"
+            stroke-linecap="round"
+            fill="none"
+          />
+        </svg>
+      </span>
+      <span class="brand-text">Aguilera <span class="brand-sub">Lawn Service</span></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      {site.nav.map((n) => <a href={n.href}>{n.label}</a>)}
+    </nav>
+
+    <div class="nav-actions">
+      <a class="btn btn-outline nav-call" href={`tel:${site.phoneTel}`}>
+        <span aria-hidden="true">📞</span> {site.phone}
+      </a>
+      <a class="btn btn-primary nav-quote" href="#contact">Free Estimate</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 80;
+    background: color-mix(in srgb, var(--color-cream) 90%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .nav-inner {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    height: 64px;
+    /* Wider than the standard .wrap (1160px) so the links never wrap. */
+    max-width: 1320px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    color: var(--color-ink);
+  }
+  .brand-mark { display: inline-flex; }
+  .brand-text {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    font-size: 1.1rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .brand-sub { color: var(--color-grass); font-weight: 700; }
+
+  .nav-links { display: none; gap: 1.4rem; flex-wrap: nowrap; }
+  .nav-links a {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--color-grass); }
+
+  .nav-actions { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
+  .nav-actions .btn { white-space: nowrap; }
+  .nav-call { padding: 0.5rem 0.9rem; font-size: 0.9rem; }
+  .nav-quote { padding: 0.55rem 1rem; font-size: 0.9rem; }
+
+  @media (min-width: 940px) { .nav-links { display: inline-flex; } }
+  @media (max-width: 620px) { .nav-call { display: none; } }
+</style>

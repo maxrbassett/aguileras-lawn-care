@@ -1,0 +1,84 @@
+---
+import * as site from '@data/site';
+import { Image } from 'astro:assets';
+import second from '@assets/lawn-manicured.jpg';
+const a = site.about;
+---
+
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="wrap about-grid">
+    <div class="about-copy">
+      <p class="eyebrow">{a.eyebrow}</p>
+      <h2 id="about-title" class="section-title">{a.title}</h2>
+      {a.paragraphs.map((p) => <p class="about-p">{p}</p>)}
+
+      <ul class="about-highlights">
+        {a.highlights.map((h) => <li>{h}</li>)}
+      </ul>
+
+      <div class="about-cta">
+        <a class="btn btn-primary" href="#contact">Get a Free Estimate</a>
+        <a class="btn btn-outline" href={`tel:${site.phoneTel}`}>Call {site.phone}</a>
+      </div>
+    </div>
+
+    <figure class="about-figure">
+      <Image
+        src={second}
+        alt={site.showcase.secondAlt}
+        widths={[480, 720, 960]}
+        sizes="(min-width: 920px) 42vw, 100vw"
+        loading="lazy"
+      />
+      <figcaption>A manicured lawn we maintain — clean, even rows, every visit.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .about-grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+    align-items: center;
+  }
+  @media (min-width: 920px) { .about-grid { grid-template-columns: 1.25fr 1fr; gap: 3.5rem; } }
+
+  .about-p { color: var(--color-ink-soft); margin-bottom: 1.1rem; max-width: 60ch; }
+
+  .about-highlights { list-style: none; margin: 1.25rem 0 1.75rem; padding: 0; display: grid; gap: 0.6rem; }
+  .about-highlights li { position: relative; padding-left: 1.7rem; color: var(--color-ink); font-weight: 600; }
+  .about-highlights li::before {
+    content: '✓';
+    position: absolute; left: 0;
+    color: #fff;
+    background: var(--color-grass);
+    width: 1.2rem; height: 1.2rem;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    display: grid; place-items: center;
+    top: 0.18rem;
+  }
+  .about-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .about-figure {
+    margin: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--color-cream-2);
+    box-shadow: 0 12px 30px rgba(28, 74, 28, 0.12);
+  }
+  .about-figure :global(img) {
+    width: 100%; height: 100%;
+    max-height: 460px;
+    object-fit: cover;
+    display: block;
+  }
+  .about-figure figcaption {
+    color: var(--color-stone);
+    font-size: 0.85rem;
+    padding: 0.7rem 0.9rem;
+    border-top: 1px solid var(--color-line);
+  }
+</style>

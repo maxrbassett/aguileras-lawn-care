@@ -1,0 +1,238 @@
+---
+import * as site from '@data/site';
+const c = site.contact;
+---
+
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="wrap contact-grid">
+    <div class="contact-info">
+      <p class="eyebrow">{c.eyebrow}</p>
+      <h2 id="contact-title" class="section-title">{c.title}</h2>
+      <p class="section-intro">{c.intro}</p>
+
+      <div class="contact-direct">
+        <a class="contact-line" href={`tel:${site.phoneTel}`}>
+          <span class="cl-icon" aria-hidden="true">📞</span>
+          <span>
+            <span class="cl-label">Call or text</span>
+            <span class="cl-value">{site.phone}</span>
+          </span>
+        </a>
+        <a class="contact-line" href={`mailto:${site.email}`}>
+          <span class="cl-icon" aria-hidden="true">✉️</span>
+          <span>
+            <span class="cl-label">Email</span>
+            <span class="cl-value">{site.email}</span>
+          </span>
+        </a>
+        <div class="contact-line static">
+          <span class="cl-icon" aria-hidden="true">📍</span>
+          <span>
+            <span class="cl-label">Home office</span>
+            <span class="cl-value">{site.homeOfficeLine} · Serving Yadkin &amp; Surry County</span>
+          </span>
+        </div>
+      </div>
+
+      <ul class="contact-badges">
+        {site.trustBadges.map((b) => <li>{b}</li>)}
+      </ul>
+    </div>
+
+    <!-- Estimate request form.
+         TODO (before launch): wire this to a real endpoint — set `action` to your
+         Formspree form (https://formspree.io) or another static-form service, then
+         remove the e.preventDefault() demo handler in the script below so it POSTs.
+         Right now it validates client-side and shows a confirmation only. -->
+    <form
+      class="estimate-form"
+      data-estimate-form
+      novalidate
+      action="https://formspree.io/f/your-form-id"
+      method="POST"
+      aria-label="Free estimate request"
+    >
+      <div class="field">
+        <label for="f-name">Your name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required />
+        <span class="err" data-err-for="f-name" hidden>Please enter your name.</span>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="f-phone">Phone</label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel" required />
+          <span class="err" data-err-for="f-phone" hidden>Please enter a phone number.</span>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required />
+          <span class="err" data-err-for="f-email" hidden>Enter a valid email address.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-address">Address or town</label>
+        <input id="f-address" name="address" type="text" autocomplete="address-level2" placeholder="e.g. Yadkinville, NC" required />
+        <span class="err" data-err-for="f-address" hidden>Let us know where the yard is.</span>
+      </div>
+
+      <div class="field">
+        <label for="f-service">Service needed</label>
+        <select id="f-service" name="service">
+          {c.serviceOptions.map((o) => <option>{o}</option>)}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="f-message">Tell us about your yard</label>
+        <textarea id="f-message" name="message" rows="3" placeholder="Yard size, what it needs, timing — anything helps."></textarea>
+      </div>
+
+      <button class="btn btn-primary btn-block" type="submit">Request my free estimate</button>
+      <p class="form-fine">Fully insured · Free estimates · No obligation. Prefer to talk? Call or text {site.phone}.</p>
+      <p class="form-success" data-success hidden role="status">
+        ✓ Thanks! Your request is in — we’ll be in touch about your free estimate.
+        <em>(Demo only — this form isn’t connected yet. Please call {site.phone}.)</em>
+      </p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-estimate-form]');
+  if (form) {
+    const success = form.querySelector<HTMLElement>('[data-success]');
+    const showErr = (id: string, show: boolean) => {
+      const el = form.querySelector<HTMLElement>(`[data-err-for="${id}"]`);
+      if (el) el.hidden = !show;
+      const input = document.getElementById(id);
+      if (input) input.setAttribute('aria-invalid', show ? 'true' : 'false');
+    };
+
+    form.addEventListener('submit', (e) => {
+      // Demo only — no endpoint wired yet. Remove this preventDefault (and keep
+      // the validation above) once `action` points at a real form service.
+      e.preventDefault();
+
+      const name = form.querySelector<HTMLInputElement>('#f-name');
+      const phone = form.querySelector<HTMLInputElement>('#f-phone');
+      const email = form.querySelector<HTMLInputElement>('#f-email');
+      const address = form.querySelector<HTMLInputElement>('#f-address');
+
+      const nameOk = !!name && name.value.trim().length > 1;
+      const phoneOk = !!phone && phone.value.replace(/\D/g, '').length >= 7;
+      const emailOk = !!email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+      const addrOk = !!address && address.value.trim().length > 1;
+
+      showErr('f-name', !nameOk);
+      showErr('f-phone', !phoneOk);
+      showErr('f-email', !emailOk);
+      showErr('f-address', !addrOk);
+
+      if (!nameOk) return name?.focus();
+      if (!phoneOk) return phone?.focus();
+      if (!emailOk) return email?.focus();
+      if (!addrOk) return address?.focus();
+
+      if (success) {
+        success.hidden = false;
+        success.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      form.reset();
+    });
+  }
+</script>
+
+<style>
+  .contact { background: var(--color-forest-deep); color: #fff; }
+  .contact :global(.section-title) { color: #fff; }
+  .contact :global(.eyebrow) { color: #9ee094; }
+  .contact :global(.section-intro) { color: rgba(255, 255, 255, 0.86); }
+
+  .contact-grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  @media (min-width: 900px) { .contact-grid { grid-template-columns: 1fr 1.05fr; gap: 3rem; } }
+
+  .contact-direct { display: grid; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .contact-line {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    text-decoration: none;
+    color: #fff;
+  }
+  .contact-line:hover:not(.static) { background: rgba(255, 255, 255, 0.14); }
+  .cl-icon { font-size: 1.3rem; }
+  .cl-label { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #9ee094; font-family: var(--font-display); font-weight: 700; }
+  .cl-value { display: block; font-weight: 700; font-size: 1.05rem; }
+
+  .contact-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+  .contact-badges li {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  .contact-badges li::before { content: '✓ '; color: #9ee094; }
+
+  .estimate-form {
+    background: var(--color-cream-2);
+    color: var(--color-ink);
+    border-radius: 16px;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    display: grid;
+    gap: 1rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+  }
+  .row { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  @media (min-width: 520px) { .row { grid-template-columns: 1fr 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .field input, .field select, .field textarea {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .field input::placeholder, .field textarea::placeholder { color: var(--color-stone); }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--color-grass);
+    box-shadow: 0 0 0 3px rgba(63, 155, 60, 0.22);
+  }
+  .field [aria-invalid='true'] { border-color: #d4452f; }
+  .err { color: #c43a25; font-size: 0.8rem; }
+  .btn-block { width: 100%; }
+  .form-fine { font-size: 0.85rem; color: var(--color-stone); margin: 0; }
+  .form-success {
+    margin: 0;
+    color: #fff;
+    font-weight: 700;
+    background: var(--color-grass);
+    border-radius: 8px;
+    padding: 0.8rem 0.9rem;
+  }
+  .form-success em { font-weight: 500; display: block; margin-top: 0.2rem; font-size: 0.85rem; opacity: 0.92; }
+</style>

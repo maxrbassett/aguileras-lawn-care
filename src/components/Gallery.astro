@@ -1,0 +1,210 @@
+---
+import * as site from '@data/site';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+// Load every real photo in src/assets and build optimized before/after pairs.
+const modules = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.jpg', { eager: true });
+
+const pairs = await Promise.all(
+  site.beforeAfter.map(async (p) => {
+    const beforeImg = modules[`/src/assets/${p.before}.jpg`].default;
+    const afterImg = modules[`/src/assets/${p.after}.jpg`].default;
+    const [before, after] = await Promise.all([
+      getImage({ src: beforeImg, width: 1100, format: 'webp' }),
+      getImage({ src: afterImg, width: 1100, format: 'webp' }),
+    ]);
+    return { ...p, beforeSrc: before.src, afterSrc: after.src };
+  }),
+);
+---
+
+<section id="gallery" class="gallery" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <p class="eyebrow">See the difference</p>
+    <h2 id="gallery-title" class="section-title">Before &amp; after</h2>
+    <p class="section-intro">{site.galleryIntro}</p>
+
+    <div class="ba-grid">
+      {pairs.map((p, i) => (
+        <figure class="ba-card">
+          <div class="ba" style={`--pos:50%`}>
+            <img class="ba-img ba-after" src={p.afterSrc} alt={p.afterAlt} loading="lazy" decoding="async" />
+            <div class="ba-clip" data-clip>
+              <img class="ba-img ba-before" src={p.beforeSrc} alt={p.beforeAlt} loading="lazy" decoding="async" />
+            </div>
+            <span class="ba-badge ba-badge-before" aria-hidden="true">Before</span>
+            <span class="ba-badge ba-badge-after" aria-hidden="true">After</span>
+            <div class="ba-divider" data-divider aria-hidden="true">
+              <span class="ba-handle">‹ ›</span>
+            </div>
+            <input
+              class="ba-range"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              step="0.5"
+              data-range
+              aria-label={`Reveal before and after — ${p.label}`}
+            />
+          </div>
+          <figcaption class="ba-cap">{p.label}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <p class="ba-foot">
+      Every photo is our own work for a local customer.
+      <a href={site.links.yelp} target="_blank" rel="noopener">See more on Yelp →</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  // Each before/after card: the range input drives a CSS var that clips the
+  // "before" image and positions the divider. Pointer drag works natively via
+  // the range; keyboard arrows work too (accessible by default).
+  document.querySelectorAll<HTMLElement>('.ba').forEach((ba) => {
+    const range = ba.querySelector<HTMLInputElement>('[data-range]');
+    if (!range) return;
+    const apply = () => ba.style.setProperty('--pos', `${range.value}%`);
+    range.addEventListener('input', apply);
+    apply();
+  });
+</script>
+
+<style>
+  .gallery { background: var(--color-cream-2); border-block: 1px solid var(--color-line); }
+
+  .ba-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) { .ba-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .ba-card { margin: 0; }
+
+  .ba {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    box-shadow: 0 10px 26px rgba(28, 74, 28, 0.12);
+    background: var(--color-cream);
+    touch-action: pan-y; /* let vertical scroll through; range handles horizontal */
+    user-select: none;
+  }
+  .ba-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  /* The "before" layer is clipped from the right based on --pos. */
+  .ba-clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    width: var(--pos);
+  }
+  .ba-clip .ba-before {
+    /* keep the before image full-width inside the clip so it doesn't squash */
+    width: 100cqw;
+  }
+  .ba {
+    container-type: inline-size;
+  }
+
+  .ba-badge {
+    position: absolute;
+    top: 0.7rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .ba-badge-before { left: 0.7rem; background: rgba(20, 40, 18, 0.78); }
+  .ba-badge-after { right: 0.7rem; background: var(--color-grass); }
+
+  .ba-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 3px;
+    transform: translateX(-50%);
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    z-index: 4;
+    pointer-events: none;
+  }
+  .ba-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-forest);
+    display: grid;
+    place-items: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Full-area range input is the actual drag/keyboard control, visually hidden. */
+  .ba-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: ew-resize;
+    z-index: 5;
+  }
+  .ba-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 44px;
+    height: 100%;
+    background: transparent;
+    cursor: ew-resize;
+  }
+  .ba-range::-moz-range-thumb {
+    width: 44px;
+    height: 200px;
+    border: 0;
+    background: transparent;
+    cursor: ew-resize;
+  }
+  .ba-range::-moz-range-track { background: transparent; }
+  .ba-range:focus-visible { outline: 3px solid var(--color-grass-bright); outline-offset: 2px; }
+
+  .ba-cap {
+    color: var(--color-ink-soft);
+    font-size: 0.92rem;
+    padding: 0.7rem 0.2rem 0;
+    font-weight: 600;
+  }
+
+  .ba-foot { margin-top: 1.75rem; color: var(--color-ink-soft); }
+  .ba-foot a { color: var(--color-grass); font-weight: 700; white-space: nowrap; }
+</style>

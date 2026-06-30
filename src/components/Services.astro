@@ -1,0 +1,72 @@
+---
+import * as site from '@data/site';
+---
+
+<section id="services" class="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <p class="eyebrow">What we do</p>
+    <h2 id="services-title" class="section-title">Lawn &amp; landscape services</h2>
+    <p class="section-intro">{site.servicesIntro}</p>
+
+    <ul class="services-grid">
+      {site.services.map((s) => (
+        <li class="service-card">
+          <span class="service-icon" aria-hidden="true">{s.icon}</span>
+          <h3 class="service-title">{s.title}</h3>
+          <p class="service-desc">{s.desc}</p>
+        </li>
+      ))}
+    </ul>
+
+    <p class="services-foot">
+      Don’t see what you need? <a href={`tel:${site.phoneTel}`}>Call {site.phone}</a> — if it’s yard work, chances are we do it.
+    </p>
+  </div>
+</section>
+
+<style>
+  .services { background: var(--color-cream-2); border-block: 1px solid var(--color-line); }
+
+  .services-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 560px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .services-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .service-card {
+    background: var(--color-cream);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    padding: 1.4rem 1.3rem;
+    transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .service-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-grass);
+    box-shadow: 0 12px 26px rgba(28, 74, 28, 0.12);
+  }
+  .service-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem; height: 3rem;
+    font-size: 1.5rem;
+    border-radius: 12px;
+    background: var(--color-grass-soft);
+    margin-bottom: 0.85rem;
+  }
+  .service-title {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--color-ink);
+    margin-bottom: 0.4rem;
+  }
+  .service-desc { color: var(--color-ink-soft); font-size: 0.96rem; }
+
+  .services-foot { margin-top: 1.75rem; color: var(--color-ink-soft); }
+  .services-foot a { color: var(--color-grass); font-weight: 700; }
+</style>
