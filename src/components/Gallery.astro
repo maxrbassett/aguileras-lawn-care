@@ -62,15 +62,49 @@ const pairs = await Promise.all(
 </section>
 
 <script>
-  // Each before/after card: the range input drives a CSS var that clips the
-  // "before" image and positions the divider. Pointer drag works natively via
-  // the range; keyboard arrows work too (accessible by default).
+  // Each before/after card: a CSS var (--pos) clips the "before" image and
+  // positions the divider. Dragging is handled with Pointer Events so a single
+  // code path covers mouse, touch (finger) and pen identically. The range input
+  // stays for keyboard accessibility (arrow keys) and mirrors the position.
   document.querySelectorAll<HTMLElement>('.ba').forEach((ba) => {
     const range = ba.querySelector<HTMLInputElement>('[data-range]');
     if (!range) return;
-    const apply = () => ba.style.setProperty('--pos', `${range.value}%`);
-    range.addEventListener('input', apply);
-    apply();
+
+    const setPos = (pct: number) => {
+      const clamped = Math.max(0, Math.min(100, pct));
+      range.value = String(clamped);
+      ba.style.setProperty('--pos', `${clamped}%`);
+    };
+    const pctFromEvent = (clientX: number) => {
+      const rect = ba.getBoundingClientRect();
+      return ((clientX - rect.left) / rect.width) * 100;
+    };
+
+    // Keyboard / programmatic changes to the range update the view.
+    range.addEventListener('input', () => ba.style.setProperty('--pos', `${range.value}%`));
+
+    // Finger / mouse / pen drag anywhere on the image.
+    let dragging = false;
+    ba.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      ba.setPointerCapture(e.pointerId);
+      setPos(pctFromEvent(e.clientX));
+      range.focus({ preventScroll: true });
+    });
+    ba.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      e.preventDefault(); // claim the horizontal gesture so the page doesn't scroll sideways
+      setPos(pctFromEvent(e.clientX));
+    });
+    const stop = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      try { ba.releasePointerCapture(e.pointerId); } catch {}
+    };
+    ba.addEventListener('pointerup', stop);
+    ba.addEventListener('pointercancel', stop);
+
+    ba.style.setProperty('--pos', `${range.value}%`);
   });
 </script>
 
@@ -94,8 +128,9 @@ const pairs = await Promise.all(
     border: 1px solid var(--color-line);
     box-shadow: 0 10px 26px rgba(28, 74, 28, 0.12);
     background: var(--color-cream);
-    touch-action: pan-y; /* let vertical scroll through; range handles horizontal */
+    touch-action: pan-y; /* vertical swipe still scrolls the page; we handle horizontal drag */
     user-select: none;
+    cursor: ew-resize;
   }
   .ba-img {
     position: absolute;
@@ -167,7 +202,9 @@ const pairs = await Promise.all(
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
   }
 
-  /* Full-area range input is the actual drag/keyboard control, visually hidden. */
+  /* Full-area range input: kept for keyboard accessibility (arrow keys) and to
+     show a focus ring. Pointer/touch dragging is handled by JS on .ba, so the
+     input itself must not intercept pointer events. */
   .ba-range {
     position: absolute;
     inset: 0;
@@ -177,7 +214,7 @@ const pairs = await Promise.all(
     background: transparent;
     -webkit-appearance: none;
     appearance: none;
-    cursor: ew-resize;
+    pointer-events: none;
     z-index: 5;
   }
   .ba-range::-webkit-slider-thumb {
